@@ -30,6 +30,15 @@ def add_form_features(team_matches: pd.DataFrame) -> pd.DataFrame:
     .transform(lambda s: s.shift(1).rolling(5, min_periods=1).mean())
     )
 
+    result["form_goals_scored"] = (
+    result.groupby(["team_id", "season"])["score"]
+    .transform(lambda s: s.shift(1).rolling(5, min_periods=1).mean())
+    )
+
+    result["form_goals_conceded"] = (
+    result.groupby(["team_id","season"])["opponent_score"]
+    .transform(lambda s: s.shift(1).rolling(5,min_periods=1).mean())
+    )
     return result
 
 def build_match_features(team_matches: pd.DataFrame) -> pd.DataFrame:
@@ -44,22 +53,26 @@ def build_match_features(team_matches: pd.DataFrame) -> pd.DataFrame:
     Goals are not returned, so they cannot leak into the model by accident.
     """
     home = team_matches[team_matches["is_home"] == 1][
-        ["fixture_id", "date", "season", "team_id", "score", "form_points"]
+        ["fixture_id", "date", "season", "team_id", "score", "form_points","form_goals_scored","form_goals_conceded"]
     ].rename(
         columns={
             "team_id": "home_team_id",
             "score": "home_goals",
             "form_points": "home_form_points",
+            "form_goals_scored": "home_form_goals_scored",
+            "form_goals_conceded": "home_form_goals_conceded",
         }
     )
 
     away = team_matches[team_matches["is_home"] == 0][
-        ["fixture_id", "team_id", "score", "form_points"]
+        ["fixture_id", "team_id", "score", "form_points","form_goals_scored","form_goals_conceded"]
     ].rename(
         columns={
             "team_id": "away_team_id",
             "score": "away_goals",
             "form_points": "away_form_points",
+            "form_goals_scored": "away_form_goals_scored",
+            "form_goals_conceded": "away_form_goals_conceded",
         }
     )
 
